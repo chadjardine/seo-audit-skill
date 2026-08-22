@@ -1,0 +1,77 @@
+{
+  "client": "Sample Client",
+  "domain": "sampleclient.com",
+  "date": "August 3, 2026",
+  "reportEyebrow": "Search Engine Optimization",
+  "reportTitle": "SEO AUDIT & OPPORTUNITY ASSESSMENT",
+  "diagnosis": "A well-designed brand site launched with no search-facing content architecture, a spam backlink profile, and a leftover demo blog still indexed — this is a build, not a tune.",
+  "marketEyebrow": "B2B Biotech — plant-derived bioactive ingredients · US market",
+  "summaryParagraphs": [
+    "Sample Client is effectively invisible in organic search. The domain ranks for exactly one keyword — its own brand name — draws zero organic traffic, and earns zero citations across every major AI answer engine. That is not an optimization problem to be fixed with better title tags; it is the absence of a search-facing content layer.",
+    "The good news is that the underlying business is highly winnable and the competitive bar is low. The site is technically crawlable, the product architecture is thoughtfully organized, and the head terms in this category are defended by low-authority pages we can realistically outrank."
+  ],
+  "bottomLine": [
+    [{"text": "One ranking keyword — the brand name. ", "bold": true}, "Zero non-branded organic visibility, flat at zero for the full data history."],
+    [{"text": "35 leftover demo blog posts are indexed, ", "bold": true}, "telling Google this domain is about tax tips and management consulting."],
+    [{"text": "The backlink profile is spam, not authority: ", "bold": true}, "the top referring domains are link-farms and PBNs."],
+    [{"text": "The opportunity is winnable: ", "bold": true}, "a DR 38 page with 8 backlinks holds page-one for our lead commercial term."]
+  ],
+  "actionItems": [
+    {"rec": "Purge / 410 the 35 off-topic demo blog posts and remove them from the sitemap", "effort": "Low", "impact": "High", "time": "Days", "owner": "DEV"},
+    {"rec": "Build an Ingredient Supplier landing page targeting the lead commercial terms", "effort": "Medium", "impact": "High", "time": "1\u20132 months", "owner": "SEO"},
+    {"rec": "Add JSON-LD structured data sitewide (Organization, Product, Article)", "effort": "Low", "impact": "High", "time": "2\u20134 weeks", "owner": "DEV"},
+    {"rec": "Compile a disavow file for the PBN/spam domains and monitor link velocity", "effort": "Low", "impact": "Medium", "time": "2\u20134 weeks", "owner": "SEO"}
+  ],
+  "matrix": {
+    "quickWins": ["Purge demo blog posts", "Add JSON-LD structured data", "Verify GSC + submit sitemap"],
+    "largeProjects": ["Supplier landing page", "Content pillar", "Expand all money pages"],
+    "fillIns": ["Re-run Core Web Vitals baseline", "Meta descriptions on all pages"],
+    "auditWins": ["Internal linking overhaul", "Ongoing negative-SEO monitoring"]
+  },
+  "snapshotIntro": "Authority, organic footprint, and AI-search presence as of August 3, 2026.",
+  "snapshot": [
+    {"metric": "Domain Rating (0\u2013100)", "value": "9", "read": "Very low — near-zero earned authority."},
+    {"metric": "Referring domains", "value": "385", "read": "Inflated; mostly spam & aggregators."},
+    {"metric": "Organic keywords", "value": "1", "read": "Only the brand term."},
+    {"metric": "Organic traffic / mo", "value": "0", "read": "Flat zero across all months (Ahrefs estimate — GSC unverified)."},
+    {"metric": "AI citations (7 platforms)", "value": "0", "read": "Not cited by any AI engine."}
+  ],
+  "findings": [
+    {
+      "title": "Organic Visibility",
+      "definition": "Whether the site shows up at all when someone searches for what the business actually sells.",
+      "notes": "The domain ranks for one keyword — the brand term at position 2 — with zero monthly organic traffic and a Domain Rating of 9. Traffic has been flat at zero across the entire available history.",
+      "action": "Treat this as greenfield. There is no ranking to improve — only category and commercial terms to claim through new content."
+    },
+    {
+      "title": "Technical & Core Web Vitals",
+      "definition": "Crawlability, indexation controls, and page-experience signals.",
+      "notes": "Positives: clean robots.txt and a valid sitemap index. Core Web Vitals were NOT captured this session — Google's public PageSpeed API rate-limited every request (HTTP 429).",
+      "action": "Verify Google Search Console, submit the cleaned sitemap, and re-run a Core Web Vitals check to complete this section before the next review."
+    }
+  ],
+  "keywordIntro": "Terms sized against the site's current DR of 9. Wave-1 targets are low-difficulty and high-intent.",
+  "keywords": [
+    {"keyword": "cosmetic ingredient supplier", "vol": 100, "kd": 4, "cpc": "$1.50", "tp": 450, "verdict": "Win now — wave 1"},
+    {"keyword": "natural cosmetic ingredients supplier", "vol": 150, "kd": 24, "cpc": "$1.40", "tp": 250, "verdict": "Achievable — wave 2"},
+    {"keyword": "exosomes skincare", "vol": 300, "kd": 39, "cpc": "$0.80", "tp": 11000, "verdict": "Long-term hub (content + links)"}
+  ],
+  "winnability": {
+    "term": "cosmetic ingredient supplier",
+    "intro": "Low-authority pages hold page one — concrete proof this term is winnable without a big link lift.",
+    "rows": [
+      {"pos": 1, "url": "lotioncrafter.com/collections/bulk-ingredients", "dr": 46, "backlinks": 0, "traffic": 447},
+      {"pos": 3, "url": "shayandcompany.com/product-category/skin-care-ingredients/", "dr": 38, "backlinks": 8, "traffic": 460},
+      {"pos": 7, "url": "fda.gov/cosmetics/cosmetic-ingredient-suppliers-fact-sheet", "dr": 92, "backlinks": 15, "traffic": 21}
+    ]
+  },
+  "ninetyDay": [
+    {"title": "Days 1\u201330 — Clean the foundation", "tasks": ["Purge/410 the demo blog posts; resubmit the sitemap.", "Verify Google Search Console and establish the baseline.", "Add Organization + Product JSON-LD sitewide."]},
+    {"title": "Days 31\u201360 — Build the commercial layer", "tasks": ["Ship the Supplier landing page targeting wave-1 terms.", "Expand top money pages to 800+ words."]},
+    {"title": "Days 61\u201390 — Build the content hub", "tasks": ["Publish the informational pillar.", "Interlink money and pillar pages.", "Re-run the audit to measure movement."]}
+  ],
+  "appendixParagraphs": [
+    "The companion workbook contains one tab per action item: the full Action Items list, the Keyword Opportunity Map, the URLs to purge, and the spam-domain disavow list.",
+    "The through-line across every finding is the same: give this site the search-facing content it never launched with. Cleanup protects the domain; content earns the rankings. Sequence the cleanup first because it is fast and free, then build."
+  ]
+}

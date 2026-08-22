@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Node (report builders)
+node_modules/
+package-lock.json
+
+# Build scratch / generated deliverables
+*.docx
+*.pptx
+*.pdf
+*.xlsx
+/scratch/
+/out/
+/tmp/
+
+# Local secrets — never commit
+.env
+.env.*
