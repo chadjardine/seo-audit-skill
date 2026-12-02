@@ -43,6 +43,10 @@ This becomes a client-facing document that a developer or in-house SEO will read
 
 **12. Say who can't see it.** Every claim that something is "invisible", "unread" or "unseen" must name the reader. "337 blog posts unread" is ambiguous and arguably false — a human can read them, a crawler cannot. Prefer the measured ranking figure, which cannot be argued with.
 
+**13. Establish what Google holds before explaining why a page doesn't rank.** A page missing from the index cannot rank however good it is, so "thin", "mistargeted" and "under-linked" are all premature until indexing is known. On one audit the first two drafts diagnosed thin content and then a link penalty; the real constraint was that the four deepest pages, 800–2,100 words each, had zero or one internal link and had dropped out of Google. The every-page probe and the index check in Phase 2 answer this in two or three calls. Until Search Console confirms it, call a `site:` result indicative, not definitive.
+
+**14. Date the decline before naming its cause.** Anything that began after rankings started falling cannot have caused the fall. A jump from 57 to 944 referring domains read as a penalty story until `site-explorer-keywords-history` showed rankings had collapsed a year earlier, and the anchors showed generic vendor spam rather than an attack. Pull the keyword-count series, find the month the drop began, and test every candidate cause against that date. On a small site traffic estimates are too coarse for this: a series reading 19, 16, 11, 21 visits a month carries no signal, while ranking keywords falling from 75 to 4 does.
+
 ---
 
 ## Phase 0 — Preflight
@@ -54,6 +58,8 @@ On timeout: do NOT retry — each failure burns 4 minutes. Work through, in orde
 **2. Build toolchain — affects the deliverable, not the audit.** One bash call: `node -v`, `soffice --version`, `pdftoppm -v`, `convert -version`. Check *now*, not in Phase 7 — a failure otherwise surfaces after the Ahrefs units are spent. Degrade: **no Node/registry** → skip the report, deliver chat findings plus the sheet, say so up front; **no soffice** → no PDF; hand over the .docx and say the visual check couldn't run; **no pdftoppm** → build but state you could not visually verify; **no ImageMagick** → the cover loses its full-bleed background and the logomark falls back to a text wordmark. Mention once.
 
 Never ask the user to fix the toolchain — it's a sandbox property. The connector is the only thing worth prompting about.
+
+**3. Browser selection is not optional, and one failure is not a disconnect.** Load `list_connected_browsers` and `select_browser` with the other browser tools. When several Chrome browsers are connected, the first browser call returns an error listing them: ask the user which one with AskUserQuestion, then `select_browser` with that deviceId. If `select_browser` or the next `tabs_context_mcp` fails, call `list_connected_browsers` and retry `select_browser` once with the deviceId from that fresh listing. Only if the retry also fails is the browser unavailable, and then **tell the user and ask them to reconnect** rather than degrading silently to `web_fetch`. The every-page probe, index check and rendered-DOM comparison all need the browser; on one audit a single failed `select_browser` was written off as a disconnect, every one of those checks was skipped, and two report drafts shipped with the wrong diagnosis.
 
 ## Phase 0b — Size and shape the audit
 
@@ -103,6 +109,9 @@ Use `mode=subdomains` on every site-explorer call (`domain` mode excludes www). 
 6. **`site-explorer-referring-domains`** — top 15 by `domain_rating:desc`, history=live, with `is_spam` and `dofollow_links`. On a profile with thousands of refdomains the top 15 says nothing about the long tail — raise the limit or sample by DR band, and say which you did.
 7. **`site-explorer-metrics-history`** — 12–13 months monthly. All trend claims come from this series alone.
 8. **`site-explorer-organic-competitors`** — top 8. Expect noise on small sites (Phase 5).
+9. **`site-explorer-keywords-history`** — 24 months, monthly, `select=date,top3,top4_10,top11_20,top21_50,top51_plus`. Ranking-keyword counts by position band. On a small site this is the only trend series with resolution; single-digit traffic estimates are noise (rule 14). Always pull it — ~6 units a row.
+10. **Pre-decline snapshot — when step 9 shows a material drop.** Re-run `site-explorer-organic-keywords` (25–40 rows) and `site-explorer-top-pages` with `date` set to the month before the decline began. This shows which pages held which terms at what positions — the evidence that separates a cause from a coincidence, and the list of pages worth restoring. Priced like current pulls (~35/row), so cap the rows.
+11. **Link-spike forensics — when refdomains sit far above what DR implies (hundreds of domains at DR 5), or `backlinks-stats` live and all-time counts diverge sharply.** Pull `site-explorer-refdomains-history` over the same 24 months, then `site-explorer-anchors` (live, `order_by=refdomains:desc`, 25 rows) and read the anchors. Auto-generated SEO-vendor sales copy naming the domain, mostly nofollow, with no commercial-keyword anchors aimed at money pages, is noise Google's systems discount. Exact-match money-keyword anchors aimed at money pages are the negative-SEO pattern that justifies a disavow conversation. Characterise a spike by its anchors and by its date against step 9, never by its size.
 
 Run `metrics` and `domain-rating` on any **second property** found in the property-boundary check too (~100 units) — you cannot write the two-domain finding without them.
 
@@ -153,11 +162,53 @@ Also verify money pages and any content index (`/blog`, `/resources`) render the
 
 **Index management:** review sitemap and robots.txt, both fetched properly. Count URLs per the sitemap-index caution in Phase 0b, and compare against `top-pages`; "N declared vs. M ranking" is one of the most persuasive lines available, so get N right. Check whether robots.txt points at a *different* sitemap than `/sitemap.xml` — two sitemaps that disagree is a real finding, and the reason to fix it is contradiction plus third-party dependency, not distrust (rule 4). Look for topic-diluting indexed content, near-duplicate pairs where one subject lives at two paths, and **numeric-suffixed slugs** (`-2`, `-3`) indicating duplicate publication — while checking whether a `part-1`/`part-2` pattern is a legitimate series before recommending a redirect.
 
+### Every page, one call — inlinks, word counts, schema
+
+On Micro and Small sites (and on Mid sites, for the content pages that matter), do not characterise the site from two or three pages. Rule 5 applies to your own sampling: "the site is thin" was once written from two 350-word pages on a site whose six deepest pages ran 650–2,100 words. This probe fetches every content URL and returns, per page, the main-content word count, H2 count, JSON-LD types, robots directive, and the number of *other* pages linking to it — the inlink count that exposes orphans. Run it with `javascript_tool` from a Chrome tab already on the domain (same-origin `fetch()` returns the raw server response, what a crawler receives); fill `urls` from the page sitemap, skipping legal and thank-you pages.
+
+```js
+const urls=[/* every content path from the page sitemap, as pathnames with trailing slash, plus '/contact-us/' as the boilerplate floor */];
+const inl={}, rows=[], offHost=new Set(); urls.forEach(u=>inl[u]=new Set());
+const bare=h=>h.replace(/^www\./,'');
+for(const u of urls){
+  const r=await fetch(u,{cache:'no-store'}); const t=await r.text();
+  const d=new DOMParser().parseFromString(t,'text/html');
+  d.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href'); if(!h||h.startsWith('#'))return;
+    try{const x=new URL(h,location.origin); if(bare(x.hostname)!==bare(location.hostname))return;
+      if(x.host!==location.host||x.protocol!==location.protocol)offHost.add(x.protocol+'//'+x.host);
+      if(inl[x.pathname]&&x.pathname!==u)inl[x.pathname].add(u);}catch(e){}});
+  const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(s=>{try{const j=JSON.parse(s.textContent);return (j['@graph']||[j]).map(o=>[].concat(o['@type']).join('/'))}catch(e){return['PARSE_ERR']}});
+  const c=d.cloneNode(true); c.querySelectorAll('header,footer,nav,script,style,noscript,form').forEach(e=>e.remove());
+  rows.push({u,s:r.status,words:(c.body.textContent||'').replace(/\s+/g,' ').trim().split(' ').length,
+    h2:d.querySelectorAll('h2').length,ld,robots:d.querySelector('meta[name=robots]')?.content||'',title:d.title.slice(0,70)});
+}
+// path-only output: the browser tool blocks results that contain query strings
+rows.map(r=>[r.u,r.s,'w'+r.words,'in'+inl[r.u].size,'h2:'+r.h2,r.ld.join('+')||'no-ld',r.robots.startsWith('noindex')?'NOINDEX':'',r.title].join(' | ')).join('\n')+'\n\nOFF-HOST INTERNAL LINK ORIGINS: '+([...offHost].join(', ')||'none')
+```
+
+Reading it:
+- **Word counts** are main content minus header, footer, nav and forms, but repeated CTA and testimonial blocks remain. Subtract the `/contact-us/` count as the boilerplate floor before calling anything thin, and say that you did.
+- **Inlinks 0–1** on a content page is an orphan. Pages in the main navigation show inlinks close to the page count; anything far below that is reachable only through the sitemap and one body link, which on a low-authority site is the first thing Google stops keeping. Feed every orphan into the index check below.
+- **JSON-LD types** repeated on one page (`WebSite` three times, `Organization` twice) mean two plugins emitting schema: a consolidation fix, not an absence.
+- **Off-host origins** are internal links pointing at the non-canonical host (`example.com` when the site lives on `www.`, or `http:`). Each costs a redirect. Do **not** status-check them with `fetch()`: cross-origin requests fail on CORS, not on the site, and once reported 10 healthy links as broken (rule 1). Report them as a redirect finding and confirm one by navigating to it.
+
+### Index check — confirm Google holds the pages before diagnosing them
+
+Run this on every audit, before Phase 5 (rule 13). With Search Console (Phase 1b), use it: `gsc-pages` shows which URLs earn impressions, and URL Inspection gives each URL's index status and the reason for any exclusion. That is definitive.
+
+Without Search Console, use Google itself through the browser — **not the `WebSearch` tool**, which ignores the `site:` operator and returns unrelated domains:
+
+1. Navigate to `https://www.google.com/search?q=site%3A<domain>&num=50`, read it with `get_page_text`, and page with `&start=10` until results run out. List the URLs returned.
+2. For every content page from the every-page probe that is absent from that list, run `site:<domain>/<path>/` and use `find` for the "did not match any documents" message. Chain them all in one `browser_batch`.
+3. Cross-reference against the probe. Unindexed **and** 0–1 inlinks **and** an index directive is an orphaned page Google has dropped — a Low-effort, High-impact fix: link it from the navigation and a hub page, then request indexing. Unindexed with `noindex` is a directive problem. Unindexed with healthy inlinks points at quality or duplication — a different finding.
+
+If Google returns a CAPTCHA or an unusual-traffic page, stop the index check and tell the user; never try to get past it. Report `site:` results as indicative and make Search Console URL Inspection the confirming action item. Indexing is the upstream question for Phase 5: a page Google doesn't hold cannot be judged on its targeting, depth or authority.
+
 ### Content sampling — method by rendering, sample size by decision
 
 You sample to answer one question, usually "is this library an asset or a liability?" Sample until the answer stops changing, not until the library is covered.
 
-- **Server-rendered:** `web_fetch` returns body text directly. Sampling is cheap — 20–30 URLs is comfortable.
+- **Server-rendered:** on Micro and Small sites, don't sample — the every-page probe above measures all of them in one call. On larger sites, `fetch()` from the tab returns body text directly, and 20–30 URLs is comfortable.
 - **Client-rendered:** each sample costs a navigation plus a hydration wait. Cap at 12–20, poll for a stable DOM (rule 8), and state the sample size in the finding.
 - **Large libraries (500+ items):** do **not** scale the sample with the library. 15–20 chosen across strata answers the cohort question as well as 200 would. If the client needs a per-URL prune list, that is a separate scripted crawl and a separate line item — say so rather than half-doing it.
 - **Templated pages** (products, locations, programmatic): word count is the wrong measure. Assess the template once, then measure unique-content variance between instances and whether near-identical pages compete.
@@ -206,6 +257,8 @@ Synthesize a diagnosis, not a data dump. **Prefer the simplest diagnosis the evi
 
 **Technical-invisibility check (first).** If parseability failed, the constraint is technical and everything else is downstream. Do not diagnose "thin content" or "weak authority" on a site whose content and links are unreadable. Frame it "a rendering fix, not a rebuild" — good news, because the expensive inputs are already paid for. This changes engagement scope and price, so make it the diagnosis when it applies.
 
+**Indexing check (second).** If the index check found content pages absent from Google, establish why before diagnosing anything about them: orphaned (0–1 inlinks), `noindex`, or excluded despite healthy links. Orphaned deep content is often the binding constraint on a low-authority site, and it is cheap to fix — re-link and resubmit — which makes it the lead finding even when targeting and authority problems also exist. Do not call content "thin" or "mistargeted" until it is in the index; those judgements apply only to pages Google can rank.
+
 **Greenfield check.** A site ranking only for its brand name with no traffic history never entered the game: "a build, not a tune." Distinguish from technical invisibility — greenfield means the content doesn't exist; invisibility means it exists and can't be read.
 
 **Authority vs. on-page.** Strong on-page but absent rankings on winnable terms means authority. Adequate DR but absent rankings means on-page, content or technical. State the DR-to-difficulty comparison as evidence: "DR 30 against a target cluster of KD 6–19 means authority is not the constraint."
@@ -214,13 +267,13 @@ Synthesize a diagnosis, not a data dump. **Prefer the simplest diagnosis the evi
 
 **Split-property check.** When the same product is marketed on two domains, ask whether effort is being divided. Compare DR, refdomains and organic keywords on each; check link reciprocity; check which is technically healthier. A one-way link from the strong domain to the weak one means the earned authority isn't transferring.
 
-**Refdomain-to-DR ratio.** Many refdomains at low DR means a diluted profile; check `is_spam`. Distinguish from "no links at all" and from a legitimate PR-earned profile. When healthy, say so and use it as evidence rather than manufacturing work; "no remediation required" is a finding.
+**Refdomain-to-DR ratio.** Many refdomains at low DR means a diluted profile; check `is_spam`. Distinguish from "no links at all" and from a legitimate PR-earned profile. When healthy, say so and use it as evidence rather than manufacturing work; "no remediation required" is a finding. Hundreds of refdomains at single-digit DR is the signature of a spam wave, not a profile: characterise it with Phase 1 step 11 before writing a word about penalties.
 
 **Link destinations.** Note whether strong links hit the homepage or money pages. Authority concentrated on the homepage with orphaned money pages is common and fixable with internal linking plus targeted outreach.
 
 **Geography.** Check the country split on ranking keywords. A single-market B2B site drawing a third of its organic traffic from unrelated markets on a generic-phrase brand name has less addressable traffic than the headline implies — quote the domestic figure as the real baseline and compare in-market keyword targets against it, not a global total.
 
-**Trend.** Flat for 12+ months is its own finding: not declining, stuck. A single-month step change is different — name the month and make investigating it in GSC an action item rather than speculating. When all traffic is branded, a decline reflects brand-search volume and competition on the name, not content decay.
+**Trend.** Read it from `site-explorer-keywords-history`, not traffic, whenever estimated traffic is in double digits or less. Flat for 12+ months is its own finding: not declining, stuck. A decline gets dated: name the month it began and test every candidate cause against that date (rule 14) — link spikes, a core update, a redesign, a migration. A candidate that starts after the decline is not the cause, however dramatic. Check Google's update dates with a web search, not from memory. A single-month step change is different — name the month and make investigating it in GSC an action item rather than speculating. When all traffic is branded, a decline reflects brand-search volume and competition on the name, not content decay.
 
 **Competitor noise filter.** On small sites the competitors report surfaces giants sharing one keyword; ignore anything with 0–1 common keywords and DR > 85. Watch for the stronger failure mode: when the brand name is a common phrase, the entire competitor set can be a **naming collision** rather than a market. Say the report contains no real competitors and the site has no measurable presence in its actual category; don't analyze the noise. A contested generic brand name is worth flagging on its own — a company paying KD 68 to hold its own name has a positioning problem, not just an SEO one.
 
@@ -303,6 +356,12 @@ Layout and language rules that are easy to get wrong:
 - Counts re-derived from source; sitemap counts distinguish a sitemap index from a URL set; finished data file grepped for stale variants.
 - No finding included merely because a previous audit had one.
 - Every claim that something is "invisible", "unread" or "unseen" names the reader, or is replaced by a measured ranking figure.
+- Index status established for every content page — Search Console, or `site:` lookups through the browser marked indicative — before any finding attributes non-ranking to content, targeting or authority (rule 13).
+- Inlinks counted for every content page; orphans (0–1) named and fed into the index check.
+- On Micro and Small sites, word counts, schema and robots directives measured on every content page, not two or three; word counts net of the boilerplate floor.
+- Off-host internal links reported as redirects, never as broken links on the strength of a failed cross-origin `fetch()`.
+- Any decline dated from `site-explorer-keywords-history`; every proposed cause starts before the decline (rule 14); any link spike characterised by its anchors, not its size.
+- No browser-dependent check skipped on a single failure: `list_connected_browsers` and a `select_browser` retry ran first, and a genuinely unavailable browser was reported to the user.
 
 **Fit to this client**
 - Site bucket and audit type named before data collection, and the method matches the bucket.
@@ -322,7 +381,7 @@ Layout and language rules that are easy to get wrong:
 - Every widget's `source` params match the call made.
 
 **Diagnosis quality**
-- The binding constraint named in one sentence: technical/parseability, authority, on-page, content, greenfield — or explicitly none, with an incremental-gains framing.
+- The binding constraint named in one sentence: technical/parseability, indexing, authority, on-page, content, greenfield — or explicitly none, with an incremental-gains framing.
 - It is the simplest diagnosis the evidence supports.
 - Every recommendation traces to a finding; where a finding needs no action, "no remediation required" rather than invented work.
 - Ceiling estimate grounded in the traffic-potential numbers and compared against the right baseline.
@@ -346,11 +405,11 @@ Scale expectations to the Phase 0b bucket and mention the total spent when deliv
 
 | Bucket | Typical spend |
 |---|---|
-| Micro / Small | 1,600–2,500 units including the pre-build re-verification and any second-property check |
+| Micro / Small | 1,600–2,500 units including the pre-build re-verification and any second-property check; add ~1,000–1,500 when the decline forensics in Phase 1 steps 10–11 trigger |
 | Mid | 3,000–6,000 |
 | Large | 8,000+ — confirm with the user before starting; on a capped plan this can exhaust a month's allowance |
 
-Expensive calls: keywords-explorer-overview (~30/keyword), organic-keywords (~35/row), serp-overview (~15/row), referring-domains (~15/row), ai-responses-count (~105 flat). `management-projects` is free — use it early. Site Audit and GSC endpoints are usually cheaper per insight than sampling, a second reason to prefer them when a project exists.
+Expensive calls: keywords-explorer-overview (~30/keyword), organic-keywords (~35/row), serp-overview (~15/row), referring-domains (~15/row), anchors (~9/row), ai-responses-count (~105 flat). keywords-history and refdomains-history are cheap (~6/row); always pull the former. `management-projects` is free — use it early. Site Audit and GSC endpoints are usually cheaper per insight than sampling, a second reason to prefer them when a project exists.
 
 ---
 
@@ -374,6 +433,14 @@ GOTCHAS worth real money: **the same keyword returns one row per country** — a
 **site-explorer-referring-domains** — params `target`, `mode`, `history=live`, `limit`, `order_by=domain_rating:desc`, `select=domain,domain_rating,links_to_target,dofollow_links,is_spam,traffic_domain,first_seen`. `is_spam` is the key quality field. On a large profile the top 15 tells you nothing about the long tail — raise the limit or sample across DR bands, and say which you did.
 
 **site-explorer-metrics-history** — params `date_from`, `target`, `mode`, `history_grouping=monthly`, `select=date,org_traffic`. 13 months gives a clean year-over-year read. All trend and percentage-change claims come from this series alone.
+
+**site-explorer-keywords-history** — params `target`, `mode`, `date_from`, `history_grouping=monthly`, `select=date,top3,top4_10,top11_20,top21_50,top51_plus` (`top11_plus` also valid). ~6 units a row. The trend series for small sites: ranking-keyword counts by position band; sum the bands for the total.
+
+**site-explorer-refdomains-history** — params `target`, `mode`, `date_from`, `history_grouping=monthly`. No select. Returns `{date, refdomains}`. ~6 units a row.
+
+**site-explorer-anchors** — params `target`, `mode`, `history=live`, `limit`, `order_by=refdomains:desc`, `select=anchor,refdomains,dofollow_links,top_domain_rating,first_seen`. ~9 units a row; `traffic_*` columns cost more, so leave them out. Spam anchors are often whole sentences of SEO-vendor sales copy — read them, don't just count them.
+
+**Historical snapshots** — `site-explorer-organic-keywords` and `site-explorer-top-pages` accept a past `date` and return the profile as it stood then, priced like a current pull. This is how you see what a site lost.
 
 **site-explorer-organic-competitors** — params `country` (REQUIRED here), `date`, `target`, `mode`, `limit`, `select=competitor_domain,domain_rating,keywords_common,keywords_competitor,traffic`. `common_keywords`, `keywords_total`, `traffic_total` are INVALID.
 
