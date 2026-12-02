@@ -37,6 +37,20 @@ VALID select: `domain,domain_rating,links_to_target,dofollow_links,is_spam,traff
 Params: `date_from`, `target`, `mode`, `history_grouping=monthly`, `select=date,org_traffic`.
 13 months back gives a clean year-over-year read.
 
+### site-explorer-keywords-history
+Params: `target`, `mode`, `date_from`, `history_grouping=monthly`, `select=date,top3,top4_10,top11_20,top21_50,top51_plus`.
+Ranking-keyword counts by position band. ~6 units a row. On small sites this, not traffic, is the trend series.
+
+### site-explorer-refdomains-history
+Params: `target`, `mode`, `date_from`, `history_grouping=monthly`. No select; returns `{date, refdomains}`. ~6 units a row.
+
+### site-explorer-anchors
+Params: `target`, `mode`, `history=live`, `limit`, `order_by=refdomains:desc`, `select=anchor,refdomains,dofollow_links,top_domain_rating,first_seen`.
+~9 units a row. Leave `traffic_*` columns out (extra cost). Read the anchors: vendor-spam sales copy versus exact-match money anchors is the whole finding.
+
+### Historical snapshots
+`site-explorer-organic-keywords` and `site-explorer-top-pages` accept a past `date` and return the profile as it stood then, at normal row prices.
+
 ### site-explorer-organic-competitors
 Params: `country` (REQUIRED), `date`, `target`, `mode`, `limit`, `select`.
 VALID select: `competitor_domain,domain_rating,keywords_common,keywords_competitor,traffic`
@@ -69,4 +83,4 @@ These typically FAIL with instant "Tool execution failed" unless a Brand Radar r
 
 ## Approximate unit costs (small-site audit)
 
-metrics ~50 · domain-rating ~50 · backlinks-stats ~50 · organic-keywords (25 rows) ~115 · referring-domains (15 rows) ~225 · metrics-history (13 mo) ~143 · competitors (8 rows) ~112 · keywords-overview (20–25 kw) ~600. Full audit ≈ 1,200–1,500 units.
+metrics ~50 · domain-rating ~50 · backlinks-stats ~50 · organic-keywords (25 rows) ~115 · referring-domains (15 rows) ~225 · metrics-history (13 mo) ~143 · competitors (8 rows) ~112 · keywords-overview (20–25 kw) ~600 · keywords-history (24 mo) ~150. Full audit ≈ 1,200–1,500 units; add ~1,000–1,500 when a decline triggers the pre-decline snapshot and anchor pull.

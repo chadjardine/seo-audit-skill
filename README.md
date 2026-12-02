@@ -12,6 +12,7 @@ The output is three files: a branded PDF, an editable `.docx`, and an implementa
 |---|---|
 | **Pull** | Ahrefs via MCP — domain rating, organic keywords, top pages, backlink profile, referring domains, competitors. The skill knows which endpoints return cents rather than dollars, and which need a `mode` parameter to mean what you think. |
 | **Crawl** | A live on-page pass over the real site. Titles, meta, headings, canonicals, schema, indexability. Catches the things Ahrefs can't see. |
+| **Index** | Confirms Google actually holds each content page, counts internal links to every page to find orphans, and dates any ranking decline before naming a cause. |
 | **AI visibility** | Whether the brand appears in ChatGPT, Perplexity, Gemini, and AI Overviews — increasingly the question clients actually ask. |
 | **Verify** | Every number in the draft gets re-checked against the source response before it's allowed into the report. |
 | **Build** | `report_builder.js` generates the deliverable. Content is data-driven from a findings JSON, so absent sections simply don't render — no orphan headings. |
