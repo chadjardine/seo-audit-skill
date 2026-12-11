@@ -47,7 +47,7 @@ The report ships with a neutral default palette and type scale, documented in `r
 
 Drop `logo-white.png` and `logo-dark.png` into `assets/`, or point `$SEO_AUDIT_LOGO_DIR` at them. Both are optional; the builder falls back to a text wordmark set from `preparedBy`.
 
-`assets/sample-data.json` is a complete anonymized findings file — useful for seeing the schema and for testing a build without running a full audit:
+`assets/sample-data.json` is a complete findings file for a fictional company — useful for seeing the schema and for testing a build without running a full audit:
 
 ```bash
 cd skills/seo-audit/assets

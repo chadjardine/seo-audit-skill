@@ -1,77 +1,217 @@
 {
-  "client": "Sample Client",
-  "domain": "sampleclient.com",
-  "date": "August 3, 2026",
+  "client": "Fernhollow Tent Works",
+  "domain": "fernhollowtents.example",
+  "date": "January 15, 2026",
+  "preparedBy": "Example Agency",
   "reportEyebrow": "Search Engine Optimization",
   "reportTitle": "SEO AUDIT & OPPORTUNITY ASSESSMENT",
-  "diagnosis": "A well-designed brand site launched with no search-facing content architecture, a spam backlink profile, and a leftover demo blog still indexed — this is a build, not a tune.",
-  "marketEyebrow": "B2B Biotech — plant-derived bioactive ingredients · US market",
+  "diagnosis": "A respected manufacturer with real authority, competing against itself: four near-identical category pages split the rankings that one strong page would win — this is a consolidation, not a rebuild.",
+  "marketEyebrow": "Manufacturing — commercial event tents · US market",
   "summaryParagraphs": [
-    "Sample Client is effectively invisible in organic search. The domain ranks for exactly one keyword — its own brand name — draws zero organic traffic, and earns zero citations across every major AI answer engine. That is not an optimization problem to be fixed with better title tags; it is the absence of a search-facing content layer.",
-    "The good news is that the underlying business is highly winnable and the competitive bar is low. The site is technically crawlable, the product architecture is thoughtfully organized, and the head terms in this category are defended by low-authority pages we can realistically outrank."
+    "Fernhollow Tent Works has earned more authority than its rankings show. The domain ranks for 640 keywords, but only 22 sit in the top three, because four overlapping category pages compete for the same searches. Google rotates between them and none holds a first-page position for long.",
+    "The good news is that the hard part is done. Trade publications and venues already link to the site, and its product specifications are more detailed than those of most competitors. Merging the duplicate pages and answering buyers' pricing questions should lift terms that are already on page two."
   ],
   "bottomLine": [
-    [{"text": "One ranking keyword — the brand name. ", "bold": true}, "Zero non-branded organic visibility, flat at zero for the full data history."],
-    [{"text": "35 leftover demo blog posts are indexed, ", "bold": true}, "telling Google this domain is about tax tips and management consulting."],
-    [{"text": "The backlink profile is spam, not authority: ", "bold": true}, "the top referring domains are link-farms and PBNs."],
-    [{"text": "The opportunity is winnable: ", "bold": true}, "a DR 38 page with 8 backlinks holds page-one for our lead commercial term."]
+    [
+      {
+        "text": "Four pages compete for one term. ",
+        "bold": true
+      },
+      "The main commercial keyword has moved between four URLs in the past six months."
+    ],
+    [
+      {
+        "text": "22 of 640 keywords rank in the top three. ",
+        "bold": true
+      },
+      "Another 118 sit in positions 11–20, within reach of page one."
+    ],
+    [
+      {
+        "text": "61 product images have no alt text, ",
+        "bold": true
+      },
+      "and the largest weighs 4.2 MB."
+    ],
+    [
+      {
+        "text": "No page answers the pricing question. ",
+        "bold": true
+      },
+      "Buyers searching for cost land on competitors instead."
+    ]
   ],
   "actionItems": [
-    {"rec": "Purge / 410 the 35 off-topic demo blog posts and remove them from the sitemap", "effort": "Low", "impact": "High", "time": "Days", "owner": "DEV"},
-    {"rec": "Build an Ingredient Supplier landing page targeting the lead commercial terms", "effort": "Medium", "impact": "High", "time": "1\u20132 months", "owner": "SEO"},
-    {"rec": "Add JSON-LD structured data sitewide (Organization, Product, Article)", "effort": "Low", "impact": "High", "time": "2\u20134 weeks", "owner": "DEV"},
-    {"rec": "Compile a disavow file for the PBN/spam domains and monitor link velocity", "effort": "Low", "impact": "Medium", "time": "2\u20134 weeks", "owner": "SEO"}
+    {
+      "rec": "Merge the four overlapping tent category pages into one and 301-redirect the other three",
+      "effort": "Medium",
+      "impact": "High",
+      "time": "4–6 weeks",
+      "owner": "SEO"
+    },
+    {
+      "rec": "Compress product images and add descriptive alt text to all 61",
+      "effort": "Low",
+      "impact": "Medium",
+      "time": "2 weeks",
+      "owner": "DEV"
+    },
+    {
+      "rec": "Publish a commercial tent pricing guide with real ranges by size",
+      "effort": "Medium",
+      "impact": "High",
+      "time": "1–2 months",
+      "owner": "Client"
+    },
+    {
+      "rec": "Add Product and FAQ structured data to the 18 core product pages",
+      "effort": "Low",
+      "impact": "High",
+      "time": "2–3 weeks",
+      "owner": "DEV"
+    }
   ],
   "matrix": {
-    "quickWins": ["Purge demo blog posts", "Add JSON-LD structured data", "Verify GSC + submit sitemap"],
-    "largeProjects": ["Supplier landing page", "Content pillar", "Expand all money pages"],
-    "fillIns": ["Re-run Core Web Vitals baseline", "Meta descriptions on all pages"],
-    "auditWins": ["Internal linking overhaul", "Ongoing negative-SEO monitoring"]
+    "quickWins": [
+      "Product and FAQ structured data",
+      "Title tags on page-two terms"
+    ],
+    "largeProjects": [
+      "Category page consolidation",
+      "Pricing guide"
+    ],
+    "fillIns": [
+      "Image alt text",
+      "Footer link cleanup"
+    ],
+    "auditWins": [
+      "Full product photography refresh",
+      "Dealer locator rebuild"
+    ]
   },
-  "snapshotIntro": "Authority, organic footprint, and AI-search presence as of August 3, 2026.",
+  "snapshotIntro": "Authority, organic footprint, and AI-search presence as of January 15, 2026.",
   "snapshot": [
-    {"metric": "Domain Rating (0\u2013100)", "value": "9", "read": "Very low — near-zero earned authority."},
-    {"metric": "Referring domains", "value": "385", "read": "Inflated; mostly spam & aggregators."},
-    {"metric": "Organic keywords", "value": "1", "read": "Only the brand term."},
-    {"metric": "Organic traffic / mo", "value": "0", "read": "Flat zero across all months (Ahrefs estimate — GSC unverified)."},
-    {"metric": "AI citations (7 platforms)", "value": "0", "read": "Not cited by any AI engine."}
+    {
+      "metric": "Domain Rating (0–100)",
+      "value": "34",
+      "read": "Solid for a specialty manufacturer."
+    },
+    {
+      "metric": "Referring domains",
+      "value": "212",
+      "read": "Mostly relevant: trade press, venues and dealers."
+    },
+    {
+      "metric": "Organic keywords",
+      "value": "640",
+      "read": "Broad footprint, but few terms in the top three."
+    },
+    {
+      "metric": "Organic traffic / mo",
+      "value": "2,150",
+      "read": "Down 12% year over year (Ahrefs estimate)."
+    },
+    {
+      "metric": "AI citations (7 platforms)",
+      "value": "6",
+      "read": "Cited for specifications, never for buying advice."
+    }
   ],
   "findings": [
     {
       "title": "Organic Visibility",
-      "definition": "Whether the site shows up at all when someone searches for what the business actually sells.",
-      "notes": "The domain ranks for one keyword — the brand term at position 2 — with zero monthly organic traffic and a Domain Rating of 9. Traffic has been flat at zero across the entire available history.",
-      "action": "Treat this as greenfield. There is no ranking to improve — only category and commercial terms to claim through new content."
+      "definition": "Whether the site shows up when someone searches for what the business actually sells.",
+      "notes": "The site ranks for 640 keywords, with 22 in positions 1–3 and 118 in positions 11–20. Four category pages alternate for the main commercial term, and none has held page one for more than three weeks.",
+      "action": "Merge the four pages into the strongest URL, redirect the others, and point internal links at the survivor."
     },
     {
       "title": "Technical & Core Web Vitals",
       "definition": "Crawlability, indexation controls, and page-experience signals.",
-      "notes": "Positives: clean robots.txt and a valid sitemap index. Core Web Vitals were NOT captured this session — Google's public PageSpeed API rate-limited every request (HTTP 429).",
-      "action": "Verify Google Search Console, submit the cleaned sitemap, and re-run a Core Web Vitals check to complete this section before the next review."
+      "notes": "Positives: valid sitemap, clean canonicals and no crawl errors. Largest Contentful Paint on mobile is 4.6 seconds, caused mainly by uncompressed product images.",
+      "action": "Serve compressed WebP images at display size and re-test. The target is under 2.5 seconds."
     }
   ],
-  "keywordIntro": "Terms sized against the site's current DR of 9. Wave-1 targets are low-difficulty and high-intent.",
+  "keywordIntro": "Terms sized against the site's current DR of 34. Wave-1 targets already rank on page two.",
   "keywords": [
-    {"keyword": "cosmetic ingredient supplier", "vol": 100, "kd": 4, "cpc": "$1.50", "tp": 450, "verdict": "Win now — wave 1"},
-    {"keyword": "natural cosmetic ingredients supplier", "vol": 150, "kd": 24, "cpc": "$1.40", "tp": 250, "verdict": "Achievable — wave 2"},
-    {"keyword": "exosomes skincare", "vol": 300, "kd": 39, "cpc": "$0.80", "tp": 11000, "verdict": "Long-term hub (content + links)"}
+    {
+      "keyword": "commercial event tents",
+      "vol": 900,
+      "kd": 18,
+      "cpc": "$3.20",
+      "tp": 1400,
+      "verdict": "Win now — wave 1"
+    },
+    {
+      "keyword": "event tent cost",
+      "vol": 600,
+      "kd": 12,
+      "cpc": "$2.10",
+      "tp": 1900,
+      "verdict": "Achievable — wave 2"
+    },
+    {
+      "keyword": "how to anchor a tent on concrete",
+      "vol": 1200,
+      "kd": 9,
+      "cpc": "$0.60",
+      "tp": 2600,
+      "verdict": "Long-term hub (content + links)"
+    }
   ],
   "winnability": {
-    "term": "cosmetic ingredient supplier",
-    "intro": "Low-authority pages hold page one — concrete proof this term is winnable without a big link lift.",
+    "term": "commercial event tents",
+    "intro": "Fernhollow already matches or beats the authority of two pages on page one.",
     "rows": [
-      {"pos": 1, "url": "lotioncrafter.com/collections/bulk-ingredients", "dr": 46, "backlinks": 0, "traffic": 447},
-      {"pos": 3, "url": "shayandcompany.com/product-category/skin-care-ingredients/", "dr": 38, "backlinks": 8, "traffic": 460},
-      {"pos": 7, "url": "fda.gov/cosmetics/cosmetic-ingredient-suppliers-fact-sheet", "dr": 92, "backlinks": 15, "traffic": 21}
+      {
+        "pos": 2,
+        "url": "bigtopsupply.example/commercial-tents",
+        "dr": 41,
+        "backlinks": 14,
+        "traffic": 520
+      },
+      {
+        "pos": 5,
+        "url": "canopyhouse.example/event-tents",
+        "dr": 29,
+        "backlinks": 6,
+        "traffic": 210
+      },
+      {
+        "pos": 8,
+        "url": "tentdepot.example/shop/commercial",
+        "dr": 33,
+        "backlinks": 3,
+        "traffic": 95
+      }
     ]
   },
   "ninetyDay": [
-    {"title": "Days 1\u201330 — Clean the foundation", "tasks": ["Purge/410 the demo blog posts; resubmit the sitemap.", "Verify Google Search Console and establish the baseline.", "Add Organization + Product JSON-LD sitewide."]},
-    {"title": "Days 31\u201360 — Build the commercial layer", "tasks": ["Ship the Supplier landing page targeting wave-1 terms.", "Expand top money pages to 800+ words."]},
-    {"title": "Days 61\u201390 — Build the content hub", "tasks": ["Publish the informational pillar.", "Interlink money and pillar pages.", "Re-run the audit to measure movement."]}
+    {
+      "title": "Days 1–30 — Clean the foundation",
+      "tasks": [
+        "Choose the surviving category URL and map the redirects.",
+        "Compress product images and add alt text.",
+        "Add Product and FAQ structured data."
+      ]
+    },
+    {
+      "title": "Days 31–60 — Build the commercial layer",
+      "tasks": [
+        "Launch the merged category page.",
+        "Publish the pricing guide."
+      ]
+    },
+    {
+      "title": "Days 61–90 — Build the content hub",
+      "tasks": [
+        "Publish the tent anchoring and safety guide.",
+        "Link the guides to the category page.",
+        "Re-run the audit to measure movement."
+      ]
+    }
   ],
   "appendixParagraphs": [
-    "The companion workbook contains one tab per action item: the full Action Items list, the Keyword Opportunity Map, the URLs to purge, and the spam-domain disavow list.",
-    "The through-line across every finding is the same: give this site the search-facing content it never launched with. Cleanup protects the domain; content earns the rankings. Sequence the cleanup first because it is fast and free, then build."
+    "This is a fictional report. Fernhollow Tent Works, its competitors and every figure shown were invented to demonstrate the format.",
+    "The through-line across every finding is the same: the site has the authority and lacks focus. Consolidate first, because it releases rankings already earned, then publish the pages buyers are looking for."
   ]
 }
