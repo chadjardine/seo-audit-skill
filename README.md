@@ -61,6 +61,10 @@ It is slow. A full audit is a lot of sequential API calls plus a crawl, and the 
 
 It will also tell you when the data doesn't support a finding, which reads as less impressive and is more useful.
 
+## Author
+
+Built by [Chad Jardine](https://github.com/chadjardine), founder of CMO Zen.
+
 ## License
 
 [MIT](LICENSE)
