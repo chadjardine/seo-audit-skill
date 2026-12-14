@@ -7,7 +7,7 @@ description: "Run a complete SEO audit for any domain and any size of site using
 
 Runs a structured SEO audit combining Ahrefs data with a direct on-page crawl, synthesizes a diagnosis and prioritized recommendations, then **always builds the client-ready report and implementation sheet** as the final step.
 
-The audit answers one core question: **what is the binding constraint on this site's organic growth — authority, on-page, content, technical, or greenfield — and what's the highest-leverage fix?**
+The audit answers one core question: **what is the binding constraint on this site's organic growth — indexing, authority, on-page, content, technical, or greenfield — and what's the highest-leverage fix?**
 
 **This file is self-contained.** Ahrefs schemas, AI-visibility rulings, connector setup, the report design spec, the full report-builder source, and the brand logomarks are all in the appendices. There are no sibling `assets/` or `references/` files, and **no dependency on any other skill**. The only external requirement is the Ahrefs connector, which Phase 0 checks.
 
@@ -168,37 +168,40 @@ On Micro and Small sites (and on Mid sites, for the content pages that matter), 
 
 ```js
 const urls=[/* every content path from the page sitemap, as pathnames with trailing slash, plus '/contact-us/' as the boilerplate floor */];
-const inl={}, rows=[], offHost=new Set(); urls.forEach(u=>inl[u]=new Set());
+const key=p=>p.replace(/\/+$/,'')||'/';   // /page and /page/ are the same page
+const inl={}, rows=[], failed=[], offHost=new Set(); urls.forEach(u=>inl[key(u)]=new Set());
 const bare=h=>h.replace(/^www\./,'');
 for(const u of urls){
-  const r=await fetch(u,{cache:'no-store'}); const t=await r.text();
+  let r,t; try{r=await fetch(u,{cache:'no-store'}); t=await r.text();}catch(e){failed.push(u); continue;}
   const d=new DOMParser().parseFromString(t,'text/html');
   d.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href'); if(!h||h.startsWith('#'))return;
     try{const x=new URL(h,location.origin); if(bare(x.hostname)!==bare(location.hostname))return;
       if(x.host!==location.host||x.protocol!==location.protocol)offHost.add(x.protocol+'//'+x.host);
-      if(inl[x.pathname]&&x.pathname!==u)inl[x.pathname].add(u);}catch(e){}});
-  const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(s=>{try{const j=JSON.parse(s.textContent);return (j['@graph']||[j]).map(o=>[].concat(o['@type']).join('/'))}catch(e){return['PARSE_ERR']}});
+      const k=key(x.pathname); if(inl[k]&&k!==key(u))inl[k].add(u);}catch(e){}});
+  const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(s=>{try{const j=JSON.parse(s.textContent);return [].concat(j['@graph']||j).map(o=>[].concat(o['@type']).join('/'))}catch(e){return['PARSE_ERR']}});
   const c=d.cloneNode(true); c.querySelectorAll('header,footer,nav,script,style,noscript,form').forEach(e=>e.remove());
   rows.push({u,s:r.status,words:(c.body.textContent||'').replace(/\s+/g,' ').trim().split(' ').length,
-    h2:d.querySelectorAll('h2').length,ld,robots:d.querySelector('meta[name=robots]')?.content||'',title:d.title.slice(0,70)});
+    h2:d.querySelectorAll('h2').length,ld,
+    robots:[...d.querySelectorAll('meta[name="robots" i],meta[name="googlebot" i]')].map(m=>m.content).concat(r.headers.get('x-robots-tag')||'').join(','),title:d.title.slice(0,70)});
 }
 // path-only output: the browser tool blocks results that contain query strings
-rows.map(r=>[r.u,r.s,'w'+r.words,'in'+inl[r.u].size,'h2:'+r.h2,r.ld.join('+')||'no-ld',r.robots.startsWith('noindex')?'NOINDEX':'',r.title].join(' | ')).join('\n')+'\n\nOFF-HOST INTERNAL LINK ORIGINS: '+([...offHost].join(', ')||'none')
+rows.map(r=>[r.u,r.s,'w'+r.words,'in'+inl[key(r.u)].size,'h2:'+r.h2,r.ld.join('+')||'no-ld',/\b(noindex|none)\b/i.test(r.robots)?'NOINDEX':'',r.title].join(' | ')).join('\n')+'\n\nOFF-HOST INTERNAL LINK ORIGINS: '+([...offHost].join(', ')||'none')+'\nFAILED TO FETCH: '+(failed.join(', ')||'none')
 ```
 
 Reading it:
 - **Word counts** are main content minus header, footer, nav and forms, but repeated CTA and testimonial blocks remain. Subtract the `/contact-us/` count as the boilerplate floor before calling anything thin, and say that you did.
 - **Inlinks 0–1** on a content page is an orphan. Pages in the main navigation show inlinks close to the page count; anything far below that is reachable only through the sitemap and one body link, which on a low-authority site is the first thing Google stops keeping. Feed every orphan into the index check below.
 - **JSON-LD types** repeated on one page (`WebSite` three times, `Organization` twice) mean two plugins emitting schema: a consolidation fix, not an absence.
+- **Failed to fetch** pages are unmeasured, not broken, and their outgoing links are missing from every other page's inlink count. Retry them before calling anything an orphan. Inlinks count only links from pages in `urls`, so include the homepage and any blog or category index.
 - **Off-host origins** are internal links pointing at the non-canonical host (`example.com` when the site lives on `www.`, or `http:`). Each costs a redirect. Do **not** status-check them with `fetch()`: cross-origin requests fail on CORS, not on the site, and once reported 10 healthy links as broken (rule 1). Report them as a redirect finding and confirm one by navigating to it.
 
 ### Index check — confirm Google holds the pages before diagnosing them
 
-Run this on every audit, before Phase 5 (rule 13). With Search Console (Phase 1b), use it: `gsc-pages` shows which URLs earn impressions, and URL Inspection gives each URL's index status and the reason for any exclusion. That is definitive.
+Run this on every audit, before Phase 5 (rule 13). On Mid and Large sites without Search Console, check the content pages that matter rather than every URL, and state how many you checked. With Search Console (Phase 1b), use it: `gsc-pages` shows which URLs earn impressions, and URL Inspection gives each URL's index status and the reason for any exclusion. That is definitive.
 
 Without Search Console, use Google itself through the browser — **not the `WebSearch` tool**, which ignores the `site:` operator and returns unrelated domains:
 
-1. Navigate to `https://www.google.com/search?q=site%3A<domain>&num=50`, read it with `get_page_text`, and page with `&start=10` until results run out. List the URLs returned.
+1. Navigate to `https://www.google.com/search?q=site%3A<domain>`, read it with `get_page_text`, and page with `&start=10` until results run out. List the URLs returned.
 2. For every content page from the every-page probe that is absent from that list, run `site:<domain>/<path>/` and use `find` for the "did not match any documents" message. Chain them all in one `browser_batch`.
 3. Cross-reference against the probe. Unindexed **and** 0–1 inlinks **and** an index directive is an orphaned page Google has dropped — a Low-effort, High-impact fix: link it from the navigation and a hub page, then request indexing. Unindexed with `noindex` is a directive problem. Unindexed with healthy inlinks points at quality or duplication — a different finding.
 
@@ -356,8 +359,8 @@ Layout and language rules that are easy to get wrong:
 - Counts re-derived from source; sitemap counts distinguish a sitemap index from a URL set; finished data file grepped for stale variants.
 - No finding included merely because a previous audit had one.
 - Every claim that something is "invisible", "unread" or "unseen" names the reader, or is replaced by a measured ranking figure.
-- Index status established for every content page — Search Console, or `site:` lookups through the browser marked indicative — before any finding attributes non-ranking to content, targeting or authority (rule 13).
-- Inlinks counted for every content page; orphans (0–1) named and fed into the index check.
+- Index status established for every content page (on Mid and Large sites, every page a finding relies on) — Search Console, or `site:` lookups through the browser marked indicative — before any finding attributes non-ranking to content, targeting or authority (rule 13).
+- Inlinks counted for every content page the probe covered; orphans (0–1) named and fed into the index check.
 - On Micro and Small sites, word counts, schema and robots directives measured on every content page, not two or three; word counts net of the boilerplate floor.
 - Off-host internal links reported as redirects, never as broken links on the strength of a failed cross-origin `fetch()`.
 - Any decline dated from `site-explorer-keywords-history`; every proposed cause starts before the decline (rule 14); any link spike characterised by its anchors, not its size.
